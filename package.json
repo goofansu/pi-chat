@@ -19,7 +19,7 @@
     "@earendil-works/pi-ai": "^1.6.0",
     "@earendil-works/pi-claude-code": "git+https://github.com/earendil-works/pi-claude-code.git#47f9e2bb408f8b5c351edf95f7b756bc5c8f45cf",
     "@earendil-works/pi-coding-agent": "^1.6.0",
-    "@earendil-works/pi-tui": "^1.6.0",
+    "@earendil-works/pi-tui": "^1.7.0",
     "@goofansu/pi-web": "1.0.1",
     "@slack/web-api": "^8.4.0",
     "@typesafe-ai/sdk": "0.7.0",
