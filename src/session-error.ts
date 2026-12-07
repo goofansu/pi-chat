@@ -14,6 +14,22 @@ interface SessionPromptActions {
   reportPostPromptError(error: unknown): Promise<void>;
 }
 
+interface AssistantTurn {
+  role: string;
+  stopReason?: string;
+  errorMessage?: string;
+}
+
+// Pi records provider failures (including refusals) on the assistant message
+// instead of throwing, so partial output must not be posted as an answer.
+export function assistantTurnError(messages: readonly AssistantTurn[]): Error | undefined {
+  const last = messages.findLast((m) => m.role === "assistant");
+  if (last?.stopReason !== "error" && last?.stopReason !== "aborted") return undefined;
+  return new Error(
+    `Assistant turn ended with ${last.stopReason}: ${last.errorMessage ?? "unknown"}`,
+  );
+}
+
 export function sessionPathKey(threadId: string): string {
   return `${SESSION_KEY_PREFIX}${threadId}`;
 }

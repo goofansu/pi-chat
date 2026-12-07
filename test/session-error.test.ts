@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  assistantTurnError,
   handleSessionPrompt,
   recoverSessionError,
   sessionErrorReply,
@@ -14,6 +15,23 @@ test("returns a generic Slack reply without exposing exception details", () => {
 
   assert.equal(reply, "Sorry, there was an error.");
   assert.doesNotMatch(reply, /deepseek|API key|\/tmp\/key/);
+});
+
+test("treats a refused assistant turn as an error instead of an answer", () => {
+  const error = assistantTurnError([
+    { role: "user" },
+    {
+      role: "assistant",
+      stopReason: "error",
+      errorMessage: "The model refused to complete the request",
+    },
+  ]);
+
+  assert.match(error?.message ?? "", /refused/);
+});
+
+test("accepts a completed assistant turn", () => {
+  assert.equal(assistantTurnError([{ role: "assistant", stopReason: "stop" }]), undefined);
 });
 
 test("builds the state key for a thread session", () => {

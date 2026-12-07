@@ -11,6 +11,7 @@ import { parsePiChatModel } from "./model-ref.ts";
 import { createProjectProviderServices } from "./provider-config.ts";
 import { JevQuestionRouter, type QuestionRoute } from "./question-router.ts";
 import {
+  assistantTurnError,
   handleSessionPrompt,
   recoverSessionError,
   sessionErrorReply,
@@ -371,7 +372,11 @@ async function askPi(thread: Thread, message: Message): Promise<void> {
       : prompt;
 
   await handleSessionPrompt({
-    prompt: () => session.prompt(routedPrompt, images.length > 0 ? { images } : undefined),
+    prompt: async () => {
+      await session.prompt(routedPrompt, images.length > 0 ? { images } : undefined);
+      const turnError = assistantTurnError(session.messages);
+      if (turnError) throw turnError;
+    },
     recoverPromptError: async (err) => {
       console.error("[pi] session error:", err);
       await recoverSessionError(err, {
